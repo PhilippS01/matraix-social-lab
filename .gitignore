@@ -1,0 +1,14 @@
+# macOS
+.DS_Store
+
+# Local Python runtime and generated caches
+/.venv/
+/cache/
+/models/
+__pycache__/
+*.py[cod]
+
+# Local secrets, if added later
+.env
+.env.*
+*.pem

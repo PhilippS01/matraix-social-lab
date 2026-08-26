@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b1017" />
+    <title>MatrAIx Social Lab</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <p class="eyebrow">MatrAIx · 50K Population</p>
+          <h1>Social Lab</h1>
+        </div>
+        <nav class="view-tabs" aria-label="App-Bereiche">
+          <button class="view-tab active" type="button" data-view="social-view">Live Feed</button>
+          <button class="view-tab" type="button" data-view="map-view">Gruppen &amp; Karte</button>
+        </nav>
+        <div class="status-pill" id="status-pill" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-label">Initialisierung</span>
+        </div>
+      </header>
+
+      <section class="app-view social-view" id="social-view">
+        <aside class="trend-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker">Themenradar</p>
+              <h2>Aktuelle Gespräche</h2>
+            </div>
+            <span class="source-badge" id="trend-source">Wird geladen</span>
+          </div>
+          <div class="trend-list" id="trend-list" aria-live="polite"></div>
+          <p class="privacy-note">Themen werden nur im Arbeitsspeicher zugeteilt. Beim Neuladen beginnt ein neuer Lauf.</p>
+        </aside>
+
+        <section class="feed-panel panel">
+          <div class="feed-heading">
+            <div>
+              <p class="section-kicker">Ephemere Simulation</p>
+              <h2>Was gerade passiert</h2>
+            </div>
+            <div class="feed-actions">
+              <span class="model-chip" id="model-chip">Textmodell prüfen</span>
+              <button class="quiet-button" id="pause-feed" type="button">Pausieren</button>
+            </div>
+          </div>
+
+          <div class="feed-stream" id="feed-stream" aria-live="polite">
+            <div class="feed-empty" id="feed-empty">
+              <span class="pulse-mark" aria-hidden="true"></span>
+              <b>Die Gruppen finden ihre Themen.</b>
+              <p>Der erste lokale Modellaufruf kann einmalig etwas dauern.</p>
+            </div>
+          </div>
+
+          <form class="composer" id="composer">
+            <div class="reply-context hidden" id="reply-context"></div>
+            <div class="composer-row">
+              <div class="you-avatar" aria-hidden="true">DU</div>
+              <label class="composer-input">
+                <span class="sr-only">Eigener Beitrag</span>
+                <textarea id="composer-text" rows="2" maxlength="360" placeholder="Schreib etwas in die Simulation …"></textarea>
+              </label>
+            </div>
+            <div class="composer-tools">
+              <label class="composer-select">
+                <span>Thema</span>
+                <select id="composer-topic" aria-label="Thema auswählen"></select>
+              </label>
+              <label class="composer-select">
+                <span>Meine Position</span>
+                <select id="composer-opinion" aria-label="Eigene Haltung auswählen">
+                  <option value="0">neutral / offen</option>
+                  <option value="0.7">eher dafür</option>
+                  <option value="-0.7">eher dagegen</option>
+                </select>
+              </label>
+              <span id="composer-count">0 / 360</span>
+              <button id="send-post" type="submit">Posten</button>
+            </div>
+          </form>
+        </section>
+
+        <aside class="actor-panel panel">
+          <div class="panel-heading">
+            <div>
+              <p class="section-kicker" id="active-account-count">Aktive Accounts</p>
+              <h2>Gruppen live</h2>
+            </div>
+          </div>
+          <div class="group-live-list" id="group-live-list" aria-live="polite"></div>
+        </aside>
+      </section>
+
+      <section class="app-view map-view hidden" id="map-view">
+        <section class="control-strip" aria-label="Clustersteuerung">
+          <label class="cluster-control" for="cluster-slider">
+            <span>
+              Gruppen
+              <strong id="cluster-value">4</strong>
+            </span>
+            <input id="cluster-slider" type="range" min="2" max="16" step="1" value="4" />
+          </label>
+          <button id="apply-button" type="button" disabled>Gruppen berechnen</button>
+          <dl class="metrics">
+            <div>
+              <dt>Personen</dt>
+              <dd id="people-value">50.000</dd>
+            </div>
+            <div>
+              <dt>Merkmale</dt>
+              <dd id="features-value">–</dd>
+            </div>
+            <div>
+              <dt>Silhouette</dt>
+              <dd id="score-value">–</dd>
+            </div>
+          </dl>
+        </section>
+
+        <section class="workspace">
+          <div class="map-panel">
+            <div class="map-heading">
+              <div>
+                <h2>Ähnlichkeitskarte</h2>
+                <p>UMAP-Position · Farbe entspricht Gruppe · Stern markiert Sprecher</p>
+              </div>
+              <p class="selected-person" id="selected-person">Person auswählen</p>
+            </div>
+            <div class="canvas-wrap" id="canvas-wrap">
+              <canvas id="persona-canvas" aria-label="Karte der 50.000 Personas"></canvas>
+              <div class="loading-layer" id="loading-layer">
+                <div class="loader-orbit" aria-hidden="true"></div>
+                <p id="loading-message">Analyse wird vorbereitet</p>
+                <div class="progress-track" aria-hidden="true">
+                  <span id="progress-fill"></span>
+                </div>
+                <small>Der erste Start kann einige Minuten dauern. Danach wird die Karte lokal wiederverwendet.</small>
+              </div>
+            </div>
+          </div>
+
+          <aside class="speaker-panel">
+            <div class="speaker-heading">
+              <h2>Gruppensprecher</h2>
+              <p>Centroid-nächste reale Persona · fehlende Werte ausgeblendet</p>
+            </div>
+            <div id="speaker-list" class="speaker-list" aria-live="polite"></div>
+          </aside>
+        </section>
+      </section>
+
+      <footer>
+        <span>Experimentelle Modellpopulation · keine repräsentative Bevölkerungsstudie</span>
+        <span id="source-warning"></span>
+      </footer>
+    </main>
+    <script src="/app.js"></script>
+  </body>
+</html>
